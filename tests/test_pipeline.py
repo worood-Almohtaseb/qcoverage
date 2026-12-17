@@ -63,7 +63,9 @@ def test_full_pipeline_runs_and_writes_outputs(tmp_path):
     for name in ["table4_revised", "task1_coverage_summary", "task2_entropy",
                  "task4_item_coverage_ci", "task3_curves_six_shot", "task3_permutation_test"]:
         assert (out / "tables" / f"{name}.csv").exists(), name
-    assert (out / "figures" / "fig_cumulative_models_six_shot.png").exists()
+    for fig in ["fig1_items_per_post_user", "fig2_item_coverage_ci", "fig3_cumulative_models",
+                "fig4_per_item_curves_six_shot"]:
+        assert (out / "figures" / f"{fig}.pdf").exists(), fig
     manifest = json.loads((out / "manifest.json").read_text())
     assert manifest["seed"] == 1 and len(manifest["input_sha256"]) == 2 + 9 + 3
 

@@ -179,15 +179,16 @@ def step_models(cfg: Config, ds: Dataset) -> dict:
     return out
 
 
-def step_figures(cfg: Config, ds: Dataset, boot: dict | None, mods: dict | None) -> None:
+def step_figures(cfg: Config, ds: Dataset, boot: dict | None, mods: dict | None,
+                 primary: str | None = None) -> None:
     fdir = _out(cfg, "figures")
     figures.items_per_post_and_user(ds.matrices, _users(ds), fdir)
     boot = boot or step_bootstrap(cfg, ds)
     figures.item_coverage_ci(boot["items"], fdir)
     mods = mods or step_models(cfg, ds)
-    for conf, r in mods.items():
-        figures.cumulative_models(r["curves"], r["cohort_size"], fdir, conf)
-        figures.per_item_curves(r["per_item"], fdir, conf)
+    figures.cumulative_models(mods, fdir)
+    primary = primary if primary in mods else ("six_shot" if "six_shot" in mods else next(iter(mods)))
+    figures.per_item_curves(mods[primary]["per_item"], fdir, primary)
     print(f"[figures] written to {fdir}")
 
 
@@ -247,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     boot = step_bootstrap(cfg, ds) if args.step in ("bootstrap", "all") else None
     mods = step_models(cfg, ds) if args.step in ("models", "all") else None
     if args.step in ("figures", "all"):
-        step_figures(cfg, ds, boot, mods)
+        step_figures(cfg, ds, boot, mods, primary)
     write_manifest(cfg, ds, items, primary)
     return 0
 
