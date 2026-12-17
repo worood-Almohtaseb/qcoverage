@@ -1,0 +1,51 @@
+# Single source of truth for every run. Change values here, never in code.
+
+data_dir: data/raw            # folder holding all CSV inputs
+output_dir: outputs           # tables/, figures/, manifest.json are written here
+
+stage1_all: stage1_all_results_with_labels.csv        # 3,274 posts with Yes/No
+stage1_personal: stage1_personal_experience_only.csv  # posts that passed Stage 1
+
+# File naming rule: item number followed by the number of shots.
+#   Q1 zero-shot -> Q10_results.csv, Q1 3-shot -> Q13_results.csv, Q11 6-shot -> Q116_results.csv
+prediction_pattern: "Q{item}{shots}_results.csv"
+# Human labels: either Q1_Human_Label.csv or Q1_Human_Label_new.csv, .csv or .xlsx.
+# Files may sit in subfolders (data/raw/Q1/...); each name must match exactly one file.
+human_pattern: "Q{item}_Human_Label*"
+
+items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+configs:                      # name -> number of shots
+  zero_shot: 0
+  three_shot: 3
+  six_shot: 6
+
+# Two Post_IDs appear twice with different text (edited reposts).
+# Policy: keep the longest version. Recorded in the audit report.
+duplicate_policy: keep_longest
+
+# The original parser stored 155 zero-shot answers as 'unclear', although most contain an
+# explicit answer ("Answer: 1. related"). 'reparse' reads that answer; outputs with no
+# identifiable answer count as unrelated. ('unrelated' = original parsing; 'fail' = stop.)
+unclear_policy: reparse
+
+expected:                     # data contract: the audit fails if these do not hold
+  n_posts_stage1_all: 3274
+  n_users_stage1_all: 295
+  n_posts_personal_raw: 1974
+  n_users_personal: 285
+  n_human_posts_per_item: 210
+
+# Positive-class metrics need enough human 'related' posts. Items below this count
+# (Q9: 1, Q10: 0 in the 210-post evaluation set) are reported as not estimable.
+min_positives: 5
+
+seed: 20261216
+bootstrap_B: 2000
+k_max: 5                      # cumulative-coverage curves use users with n_u >= k_max
+n_permutations: 1000          # chronological vs random-order test
+
+# Paper Table 3 (percent, rounded), used by the regression check in the audit.
+paper_table3:
+  zero_shot:  [4, 19, 9, 18, 44, 9, 21, 8, 4, 4, 8]
+  three_shot: [5, 10, 26, 17, 40, 6, 18, 6, 2, 2, 14]
+  six_shot:   [5, 10, 26, 20, 44, 9, 16, 9, 2, 4, 17]
