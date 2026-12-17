@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "qcoverage: a framework for quantifying questionnaire coverage in social media"
+version: "1.0.0"
+license: MIT
+authors:
+  - family-names: "Al-Muhtaseb"
+    given-names: "Worood"
+    email: "w_muhtaseb@asu.edu.jo"
+    affiliation: "Applied Science Private University; University of Castilla-La Mancha"
+  - family-names: "Serrano-Guerrero"
+    given-names: "Jesus"
+    email: "jesus.serrano@uclm.es"
+    affiliation: "University of Castilla-La Mancha"
+keywords:
+  - questionnaire coverage
+  - rarefaction
+  - large language models
+  - online gambling disorder
+  - reproducible research software
