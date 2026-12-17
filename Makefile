@@ -20,10 +20,12 @@ coverage:  ; $(RUN) coverage    ## step 2: Task 1
 entropy:   ; $(RUN) entropy     ## step 3: Task 2
 bootstrap: ; $(RUN) bootstrap   ## step 4: Task 4
 models:    ; $(RUN) models      ## step 5: Task 3
-figures:   ; $(RUN) figures
+figures:   ; $(RUN) figures && $(PY) scripts/framework_figure_pipeline.py outputs/figures && $(PY) scripts/fig4_cumulative_gaps.py
 
 all: test   ## tests first, then the full pipeline (stops if the audit fails)
 	$(RUN) all
+	$(PY) scripts/framework_figure_pipeline.py outputs/figures
+	$(PY) scripts/fig4_cumulative_gaps.py
 
 clean:
 	rm -rf outputs .pytest_cache .coverage
