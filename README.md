@@ -45,10 +45,10 @@ File names, expected counts and all settings (seed, bootstrap size, cohort size)
 | 3 | `qcoverage entropy` | `task2_entropy.csv` | Sec. 2.5.3, Table 4 |
 | 4 | `qcoverage bootstrap` | `task4_item_coverage_ci.csv`, `task4_summary_ci.csv`, `task4_config_differences.csv` | Sec. 2.5.6, Figure 3, Table 4 |
 | 5 | `qcoverage models` | `task3_curves_*.csv`, `task3_per_item_*.csv`, `task3_saturation_*.csv`, `task3_permutation_test.csv` | Sec. 2.5.4-2.5.5, Figure 5, Table 5 |
-| - | `make figures` | `outputs/figures/*.pdf` and `*.png` | Figures 1-5 |
+| - | `make figures` | `outputs/figures/*.pdf` and `*.png` | Figures 2-5 |
 
-`make figures` runs `qcoverage figures` together with `scripts/framework_figure_pipeline.py`
-(Figure 1) and `scripts/fig4_cumulative_gaps.py` (Figure 4).
+`make figures` runs `qcoverage figures` together with `scripts/fig4_cumulative_gaps.py` (Figure 4).
+Figure 1 is a schematic drawn by hand; its editable source is `docs/fig1_framework.drawio.png` (a PNG that opens directly in draw.io).
 `make all` stops if the audit fails. `outputs/manifest.json` records package versions,
 the seed, all settings and the SHA-256 fingerprint of every input file.
 

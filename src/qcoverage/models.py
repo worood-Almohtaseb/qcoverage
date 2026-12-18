@@ -21,6 +21,7 @@ Properties proved in the manuscript and checked numerically in tests/:
         via  Delta_j(k) = C(n-k-1, r_j-1) / C(n, r_j)  for r_j >= 1, else 0
     P5  F_ind(k) <= F_comb(k), equality at k = 0, 1
     P6  F_comb(k) = average of F_emp(k) over all n! orderings of the posts
+    P7  E[position of the first covering post] = (n + 1) / (r_j + 1)  for r_j >= 1
 """
 
 from __future__ import annotations
@@ -62,6 +63,17 @@ def marginal_gain_closed(n: int, r: int, k: int) -> float:
     if r == 0:
         return 0.0
     return comb(n - k - 1, r - 1) / comb(n, r)
+
+
+def expected_posts_to_first_cover(n: int, r: int) -> float:
+    """Expected number of posts read (random order) until item j is first covered.
+
+    For r >= 1 the position T of the first covering post satisfies
+    P(T > k) = C(n - r, k) / C(n, k), so E[T] = sum_k P(T > k) = (n + 1) / (r + 1).
+    Undefined (inf) when the user's history never covers the item (r = 0).
+    """
+    _validate(n, r, 0)
+    return float("inf") if r == 0 else (n + 1) / (r + 1)
 
 
 # ---------- whole questionnaire ----------------------------------------------
@@ -137,6 +149,33 @@ def full_history_curves(A: pd.DataFrame, meta: pd.DataFrame) -> pd.DataFrame:
             rows.append({"user": u, "n_u": n, "k": k, "F_comb": f, "C_u": c_u,
                          "saturation": f / c_u if c_u > 0 else np.nan})
     return pd.DataFrame(rows)
+
+
+def posts_needed(A: pd.DataFrame, meta: pd.DataFrame) -> pd.DataFrame:
+    """Which items need more posts? Per item, over all users:
+
+    share_users_covering   share of users whose whole history covers the item
+    mean/median_posts_to_first_cover  E[T] = (n_u+1)/(r_uj+1) among those users
+    """
+    rows = []
+    hist = user_histories(A, meta)
+    for j, item in enumerate(A.columns):
+        e = [expected_posts_to_first_cover(len(h), int(h[:, j].sum())) for h in hist.values()]
+        finite = np.array([x for x in e if np.isfinite(x)])
+        rows.append({"item": item, "n_users": len(e),
+                     "share_users_covering": len(finite) / len(e),
+                     "mean_posts_to_first_cover": float(finite.mean()) if len(finite) else np.nan,
+                     "median_posts_to_first_cover": float(np.median(finite)) if len(finite) else np.nan})
+    return pd.DataFrame(rows)
+
+
+def saturation_summary(full: pd.DataFrame, k_max: int) -> pd.DataFrame:
+    """Mean share of each user's attainable coverage C_u reached after k posts
+    (cohort: users with n_u >= k_max and C_u > 0)."""
+    ok = full[(full["n_u"] >= k_max) & (full["C_u"] > 0) & (full["k"].between(1, k_max))]
+    out = ok.groupby("k")["saturation"].agg(["mean", "median"]).reset_index()
+    out["cohort_size"] = ok["user"].nunique()
+    return out
 
 
 def permutation_test(A: pd.DataFrame, meta: pd.DataFrame, k_max: int,

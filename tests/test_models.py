@@ -136,3 +136,27 @@ def test_hypergeometric_identity_with_scipy():
                 assert M.p_cover_comb(n, r, k) == pytest.approx(
                     1 - hypergeom.pmf(0, n, r, k), abs=1e-10)
     assert comb(3, 5) == 0   # convention C(a, b) = 0 for b > a relied on above
+
+
+# ---- P7: expected position of the first covering post -----------------------------
+@pytest.mark.parametrize("seed", range(10))
+def test_P7_expected_first_cover_by_enumeration(seed):
+    rng = np.random.default_rng(300 + seed)
+    n = int(rng.integers(1, 8))
+    r = int(rng.integers(1, n + 1))
+    hits = np.zeros(n, dtype=bool)
+    hits[:r] = True
+    first = [1 + int(np.argmax(hits[list(p)])) for p in permutations(range(n))]
+    assert np.mean(first) == pytest.approx(M.expected_posts_to_first_cover(n, r), abs=1e-12)
+
+
+@settings(max_examples=300, deadline=None)
+@given(st.integers(1, 60).flatmap(lambda n: st.tuples(st.just(n), st.integers(1, n))))
+def test_P7_equals_sum_of_survival(t):
+    n, r = t
+    surv = sum(1 - M.p_cover_comb(n, r, k) for k in range(n + 1))
+    assert M.expected_posts_to_first_cover(n, r) == pytest.approx(surv, abs=1e-9)
+
+
+def test_P7_never_covered_is_infinite():
+    assert M.expected_posts_to_first_cover(5, 0) == float("inf")

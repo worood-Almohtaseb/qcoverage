@@ -158,4 +158,4 @@ print(r.groupby(r.quantity.str.split().str[0])["agree"].agg(["sum", "count"]))
 print(f"\nTOTAL: {int(r.agree.sum())} of {len(r)} quantities agree")
 if not r.agree.all():
     print(r[~r.agree].to_string(index=False))
-r.to_csv("/home/claude/independent_check_report.csv", index=False)
+r.to_csv("outputs/tables/independent_check_report.csv", index=False)

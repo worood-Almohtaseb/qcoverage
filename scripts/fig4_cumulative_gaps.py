@@ -21,8 +21,8 @@ from matplotlib.lines import Line2D
 
 from qcoverage import figures  # noqa: F401  (applies the journal style: Arial, font sizes)
 
-TABLES = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/Users/dr.worood/Desktop/qcoverage/outputs/tables")
-FIGURES = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("/Users/dr.worood/Desktop/qcoverage/outputs/figures")
+TABLES = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("outputs/tables")
+FIGURES = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("outputs/figures")
 
 # Same colour-blind-safe palette as the other figures
 COLOURS = {"zero_shot": "#4C72B0", "three_shot": "#D9773A", "six_shot": "#2A9D8F"}

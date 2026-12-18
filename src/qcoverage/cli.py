@@ -169,7 +169,10 @@ def step_models(cfg: Config, ds: Dataset) -> dict:
         r = models.cohort_curves(A, ds.meta, k)
         _write(r["curves"].assign(cohort_size=r["cohort_size"]), cfg, f"task3_curves_{conf}")
         _write(r["per_item"], cfg, f"task3_per_item_{conf}")
-        _write(models.full_history_curves(A, ds.meta), cfg, f"task3_full_history_{conf}")
+        full = models.full_history_curves(A, ds.meta)
+        _write(full, cfg, f"task3_full_history_{conf}")
+        _write(models.saturation_summary(full, k), cfg, f"task3_saturation_{conf}")
+        _write(models.posts_needed(A, ds.meta), cfg, f"task3_posts_needed_{conf}")
         pt = models.permutation_test(A, ds.meta, k, cfg["n_permutations"], cfg["seed"])
         perm_rows.append({"config": conf, **pt})
         out[conf] = r
